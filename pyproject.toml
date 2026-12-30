@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urdu-asr-eval"
+version = "0.1.0"
+description = "WER/CER scoring for Urdu and Roman Urdu ASR transcripts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Muhammad Salman" }]
+keywords = ["urdu", "asr", "speech-recognition", "wer", "nlp"]
+
+[project.scripts]
+urdu-asr-eval = "urdu_asr_eval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
