@@ -31,13 +31,28 @@ A file of utterances (one per line, aligned):
 urdu-asr-eval --reference-file examples/reference.txt --hypothesis-file examples/hypothesis.txt
 ```
 
+See exactly which words went wrong with `--align` (per-utterance
+substitution / deletion / insertion view, also in the JSON output):
+
+```bash
+urdu-asr-eval --reference "mera naam salman hai" \
+              --hypothesis "mera naam salmaan hai aaj" --align
+```
+
+```
+REF: mera naam salman  hai ***
+HYP: mera naam salmaan hai aaj
+               S           I
+```
+
 As a library:
 
 ```python
-from urdu_asr_eval import score
+from urdu_asr_eval import align, format_alignment, score
 
 result = score("میرا نام محمد ہے", "میرا نام احمد ہے")
 print(result.wer, result.substitutions)  # 0.25 1
+print(format_alignment(align("میرا نام محمد ہے", "میرا نام احمد ہے")))
 ```
 
 ## What normalization does
@@ -57,7 +72,7 @@ python -m unittest discover -s tests -v
 
 ## Roadmap
 
-- [ ] Alignment view (which words were substituted/deleted/inserted)
+- [x] Alignment view (which words were substituted/deleted/inserted)
 - [ ] Roman Urdu spelling-variant handling (e.g. "acha" / "achha")
 - [ ] FastAPI service for scoring uploaded transcript files
 - [ ] Benchmarks against Whisper outputs on a small Urdu test set

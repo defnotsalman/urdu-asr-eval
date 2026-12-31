@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .alignment import DELETION, INSERTION, SUBSTITUTION, align_words
 from .normalize import normalize
 
 
@@ -32,41 +33,13 @@ class Score:
 
 
 def _edit_counts(reference: list, hypothesis: list) -> tuple[int, int, int]:
-    """Levenshtein alignment; returns (substitutions, deletions, insertions)."""
-    rows, cols = len(reference) + 1, len(hypothesis) + 1
-    # dp[i][j] = edit distance between reference[:i] and hypothesis[:j]
-    dp = [[0] * cols for _ in range(rows)]
-    for i in range(1, rows):
-        dp[i][0] = i
-    for j in range(1, cols):
-        dp[0][j] = j
-    for i in range(1, rows):
-        for j in range(1, cols):
-            cost = 0 if reference[i - 1] == hypothesis[j - 1] else 1
-            dp[i][j] = min(
-                dp[i - 1][j - 1] + cost,  # match / substitution
-                dp[i - 1][j] + 1,  # deletion
-                dp[i][j - 1] + 1,  # insertion
-            )
-
-    subs = dels = ins = 0
-    i, j = len(reference), len(hypothesis)
-    while i > 0 or j > 0:
-        if i > 0 and j > 0:
-            cost = 0 if reference[i - 1] == hypothesis[j - 1] else 1
-            if dp[i][j] == dp[i - 1][j - 1] + cost:
-                subs += cost
-                i -= 1
-                j -= 1
-                continue
-        if i > 0 and dp[i][j] == dp[i - 1][j] + 1:
-            dels += 1
-            i -= 1
-            continue
-        ins += 1
-        j -= 1
-    return subs, dels, ins
-
+    """(substitutions, deletions, insertions) from the shared alignment."""
+    ops = align_words(reference, hypothesis)
+    return (
+        sum(op.kind == SUBSTITUTION for op in ops),
+        sum(op.kind == DELETION for op in ops),
+        sum(op.kind == INSERTION for op in ops),
+    )
 
 def score(reference: str, hypothesis: str, *, normalize_text: bool = True) -> Score:
     """Score ``hypothesis`` against ``reference``.

@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .alignment import align, format_alignment
 from .metrics import score
 
 
@@ -24,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reference-file", help="Text file, one reference per line")
     parser.add_argument("--hypothesis-file", help="Text file, one hypothesis per line")
     parser.add_argument("--no-normalize", action="store_true", help="Score raw text as-is")
+    parser.add_argument("--align", action="store_true", help="Include per-utterance word alignment (REF/HYP/S-D-I view)")
     args = parser.parse_args(argv)
 
     if args.reference_file or args.hypothesis_file:
@@ -44,12 +46,20 @@ def main(argv: list[str] | None = None) -> int:
     results = [score(ref, hyp, normalize_text=not args.no_normalize) for ref, hyp in pairs]
     total_words = sum(r.reference_words for r in results)
     total_errors = sum(r.substitutions + r.deletions + r.insertions for r in results)
+    per_utterance = []
+    for (ref, hyp), result in zip(pairs, results):
+        entry = result.as_dict()
+        if args.align:
+            ops = align(ref, hyp, normalize_text=not args.no_normalize)
+            entry["alignment"] = [op.as_dict() for op in ops]
+            entry["alignment_view"] = format_alignment(ops)
+        per_utterance.append(entry)
     summary = {
         "utterances": len(results),
         "corpus_wer": round(total_errors / total_words, 4) if total_words else 0.0,
         "mean_wer": round(sum(r.wer for r in results) / len(results), 4),
         "mean_cer": round(sum(r.cer for r in results) / len(results), 4),
-        "per_utterance": [r.as_dict() for r in results],
+        "per_utterance": per_utterance,
     }
     json.dump(summary, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
