@@ -67,11 +67,11 @@ def align_words(reference: list[str], hypothesis: list[str]) -> list[AlignmentOp
     return ops
 
 
-def align(reference: str, hypothesis: str, *, normalize_text: bool = True) -> list[AlignmentOp]:
+def align(reference: str, hypothesis: str, *, normalize_text: bool = True, roman_variants: bool = False) -> list[AlignmentOp]:
     """Align a reference/hypothesis pair, normalizing Urdu text by default."""
     if normalize_text:
-        reference = normalize(reference)
-        hypothesis = normalize(hypothesis)
+        reference = normalize(reference, roman_variants=roman_variants)
+        hypothesis = normalize(hypothesis, roman_variants=roman_variants)
     return align_words(reference.split(), hypothesis.split())
 
 

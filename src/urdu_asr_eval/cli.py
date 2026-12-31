@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--hypothesis-file", help="Text file, one hypothesis per line")
     parser.add_argument("--no-normalize", action="store_true", help="Score raw text as-is")
     parser.add_argument("--align", action="store_true", help="Include per-utterance word alignment (REF/HYP/S-D-I view)")
+    parser.add_argument("--roman-variants", action="store_true", help="Treat common Roman Urdu spelling variants (achha/acha, boht/bohat) as the same word")
     args = parser.parse_args(argv)
 
     if args.reference_file or args.hypothesis_file:
@@ -43,14 +44,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         parser.error("give --reference/--hypothesis or --reference-file/--hypothesis-file")
 
-    results = [score(ref, hyp, normalize_text=not args.no_normalize) for ref, hyp in pairs]
+    results = [score(ref, hyp, normalize_text=not args.no_normalize, roman_variants=args.roman_variants) for ref, hyp in pairs]
     total_words = sum(r.reference_words for r in results)
     total_errors = sum(r.substitutions + r.deletions + r.insertions for r in results)
     per_utterance = []
     for (ref, hyp), result in zip(pairs, results):
         entry = result.as_dict()
         if args.align:
-            ops = align(ref, hyp, normalize_text=not args.no_normalize)
+            ops = align(ref, hyp, normalize_text=not args.no_normalize, roman_variants=args.roman_variants)
             entry["alignment"] = [op.as_dict() for op in ops]
             entry["alignment_view"] = format_alignment(ops)
         per_utterance.append(entry)

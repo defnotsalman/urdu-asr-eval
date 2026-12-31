@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from .variants import canonicalize_roman_urdu
+
 # Arabic vowel marks (tashkeel), superscript alef, and tatweel/kashida.
 _DIACRITICS = re.compile(r"[\u064b-\u065f\u0670\u0640]")
 
@@ -34,12 +36,14 @@ _PUNCTUATION = re.compile(r"[^\w\s\u0600-\u06ff]", re.UNICODE)
 _WHITESPACE = re.compile(r"\s+")
 
 
-def normalize(text: str) -> str:
+def normalize(text: str, *, roman_variants: bool = False) -> str:
     """Return a scoring-friendly version of ``text``.
 
     Steps: Unicode NFC, strip diacritics/tatweel, unify Arabic/Urdu
     letter variants, drop punctuation, lowercase (Roman Urdu), and
-    collapse whitespace.
+    collapse whitespace. With ``roman_variants=True``, common Roman Urdu
+    spelling variants ("achha", "boht", "nhi") are also mapped to one
+    canonical form; see :mod:`urdu_asr_eval.variants`.
     """
     if not text:
         return ""
@@ -48,4 +52,7 @@ def normalize(text: str) -> str:
     text = text.translate(_LETTER_MAP)
     text = _PUNCTUATION.sub(" ", text)
     text = text.lower()
-    return _WHITESPACE.sub(" ", text).strip()
+    text = _WHITESPACE.sub(" ", text).strip()
+    if roman_variants:
+        text = canonicalize_roman_urdu(text)
+    return text

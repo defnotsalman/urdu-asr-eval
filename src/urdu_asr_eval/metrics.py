@@ -41,7 +41,7 @@ def _edit_counts(reference: list, hypothesis: list) -> tuple[int, int, int]:
         sum(op.kind == INSERTION for op in ops),
     )
 
-def score(reference: str, hypothesis: str, *, normalize_text: bool = True) -> Score:
+def score(reference: str, hypothesis: str, *, normalize_text: bool = True, roman_variants: bool = False) -> Score:
     """Score ``hypothesis`` against ``reference``.
 
     WER can exceed 1.0 when the hypothesis inserts many extra words;
@@ -49,8 +49,8 @@ def score(reference: str, hypothesis: str, *, normalize_text: bool = True) -> Sc
     0.0 only when the hypothesis is empty too, otherwise 1.0.
     """
     if normalize_text:
-        reference = normalize(reference)
-        hypothesis = normalize(hypothesis)
+        reference = normalize(reference, roman_variants=roman_variants)
+        hypothesis = normalize(hypothesis, roman_variants=roman_variants)
 
     ref_words = reference.split()
     hyp_words = hypothesis.split()

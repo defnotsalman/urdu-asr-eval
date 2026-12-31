@@ -64,6 +64,14 @@ print(format_alignment(align("میرا نام محمد ہے", "میرا نام �
 
 Use `--no-normalize` (or `normalize_text=False`) to score raw text.
 
+Roman Urdu has no standard spelling, so `--roman-variants` (or
+`roman_variants=True`) also maps common spelling variants onto one
+canonical form before scoring — `achha`/`acha`, `boht`/`bohat`,
+`nhi`/`nahi`, `kese`/`kaise`. It is opt-in on purpose: report strict WER
+and variant-normalized WER side by side, so spelling choice is never
+silently mixed into recognition quality. Ambiguous forms (`main`, `use`)
+are deliberately not mapped.
+
 ## Tests
 
 ```bash
@@ -73,6 +81,6 @@ python -m unittest discover -s tests -v
 ## Roadmap
 
 - [x] Alignment view (which words were substituted/deleted/inserted)
-- [ ] Roman Urdu spelling-variant handling (e.g. "acha" / "achha")
+- [x] Roman Urdu spelling-variant handling (opt-in `--roman-variants`)
 - [ ] FastAPI service for scoring uploaded transcript files
 - [ ] Benchmarks against Whisper outputs on a small Urdu test set

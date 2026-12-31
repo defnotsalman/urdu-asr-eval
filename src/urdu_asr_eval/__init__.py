@@ -3,6 +3,16 @@
 from .alignment import AlignmentOp, align, format_alignment
 from .metrics import Score, score
 from .normalize import normalize
+from .variants import VARIANTS, canonicalize_roman_urdu
 
-__all__ = ["AlignmentOp", "Score", "align", "format_alignment", "normalize", "score"]
-__version__ = "0.2.0"
+__all__ = [
+    "AlignmentOp",
+    "Score",
+    "VARIANTS",
+    "align",
+    "canonicalize_roman_urdu",
+    "format_alignment",
+    "normalize",
+    "score",
+]
+__version__ = "0.3.0"
