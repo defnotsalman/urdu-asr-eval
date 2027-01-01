@@ -27,7 +27,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-normalize", action="store_true", help="Score raw text as-is")
     parser.add_argument("--align", action="store_true", help="Include per-utterance word alignment (REF/HYP/S-D-I view)")
     parser.add_argument("--roman-variants", action="store_true", help="Treat common Roman Urdu spelling variants (achha/acha, boht/bohat) as the same word")
+    parser.add_argument("--serve", action="store_true", help="Run the HTTP scoring service (FastAPI if installed, else stdlib)")
+    parser.add_argument("--host", default="127.0.0.1", help="Host for --serve")
+    parser.add_argument("--port", type=int, default=8000, help="Port for --serve")
     args = parser.parse_args(argv)
+
+    if args.serve:
+        from .service import serve
+        serve(args.host, args.port)
+        return 0
 
     if args.reference_file or args.hypothesis_file:
         if not (args.reference_file and args.hypothesis_file):
