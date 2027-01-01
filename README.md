@@ -2,7 +2,7 @@
 
 WER/CER scoring for Urdu and Roman Urdu speech recognition transcripts.
 
-![urdu-asr-eval demo](docs/demo.gif)
+![urdu-asr-eval demo](docs/demo.svg)
 
 Most ASR evaluation tools assume English. Urdu transcripts break them in
 quiet ways: Arabic diacritics appear and disappear, models emit Arabic
